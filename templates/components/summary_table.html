@@ -1,0 +1,28 @@
+<section class="bg-card rounded-xl2 border border-bg-700 shadow-soft">
+  <div class="px-6 pt-5 pb-3"><h2 class="text-lg font-semibold">Monthly Summary</h2></div>
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead class="text-left uppercase text-soft">
+        <tr class="border-t border-b border-bg-700 bg-bg-800/60">
+          <th class="px-6 py-3">Account</th><th class="px-6 py-3">Balance</th>
+          <th class="px-6 py-3">Expenses</th><th class="px-6 py-3">Revenues</th>
+          <th class="px-6 py-3">Transfers In</th><th class="px-6 py-3">Transfers Out</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in accounts %}
+          <tr class="border-b border-bg-800/60 hover:bg-bg-800/40">
+            <td class="px-6 py-4 font-medium">{{ a.name }}</td>
+            <td class="px-6 py-4 tabular-nums">{{ a.balance }}</td>
+            <td class="px-6 py-4 tabular-nums text-bad">{{ a.expenses }}</td>
+            <td class="px-6 py-4 tabular-nums text-good">{{ a.revenues }}</td>
+            <td class="px-6 py-4 tabular-nums text-blue-400">{{ a.transfers_in }}</td>
+            <td class="px-6 py-4 tabular-nums text-yellow-300">{{ a.transfers_out }}</td>
+          </tr>
+        {% empty %}
+          <tr><td class="px-6 py-6 text-soft" colspan="6">No data this month.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

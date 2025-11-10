@@ -1,0 +1,118 @@
+/.venv/
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+.eggs/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+pip-wheel-metadata/
+share/python-wheels/
+wheels/
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+media/
+# Collected static files (uncomment if you collect into these dirs)
+staticfiles/
+static/
+# If you prefer to ignore migrations, uncomment below (usually you commit migrations)
+# */migrations/*
+# !*/migrations/__init__.py
+
+# Environment / secrets
+.env
+.env.*
+.envrc
+.secret
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+venvs/
+pipenv/
+pyenv/
+.python-version
+
+# PyCharm / JetBrains
+.idea/
+*.iml
+*.iws
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+
+# Editor backups and temp files
+*~
+*.swp
+*.swo
+*.bak
+
+# Node
+node_modules/
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Sphinx docs
+docs/_build/
+
+# Type checkers / caches
+.mypy_cache/
+.pyre/
+
+# Others
+*.log
+*.pot

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}ZenFinance Tracker{% endblock %}
+
+{% block content %}
+<!-- Top stat cards -->
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  {% include "components/stat_card.html" with title="Total Revenue" value=totals.revenue tone="good" %}
+  {% include "components/stat_card.html" with title="Total Expense" value=totals.expense tone="bad" %}
+  {% include "components/stat_card.html" with title="P&L" value=totals.pnl tone="good" %}
+  {% include "components/stat_card.html" with title="Net Worth" value=totals.net_worth tone="neutral" %}
+</section>
+
+<!-- Main content -->
+<section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+  <div class="xl:col-span-2">
+    {% include "components/summary_table.html" with accounts=accounts %}
+  </div>
+
+  <div id="right-panel" class="xl:col-span-1">
+    {% include "components/movement_panel.html" with accounts=accounts active_tab=active_tab %}
+  </div>
+</section>
+{% endblock %}

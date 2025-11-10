@@ -1,0 +1,50 @@
+<div class="px-6 py-6">
+  <h3 class="text-lg font-semibold mb-4">Internal Transfer</h3>
+
+  <form
+    hx-post="{% url 'transfer-execute' %}"
+    hx-target="#right-panel"
+    hx-swap="outerHTML"
+    class="space-y-6">
+    {% csrf_token %}
+
+    <div class="space-y-2">
+      <label class="text-sm text-soft">From</label>
+      <select name="from_account"
+              class="w-full bg-bg-800 border border-bg-700 rounded-xl px-3 py-3 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+        {% for acc in accounts %}
+          <option value="{{ acc.id }}">{{ acc.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="space-y-2">
+      <label class="text-sm text-soft">To</label>
+      <select name="to_account"
+              class="w-full bg-bg-800 border border-bg-700 rounded-xl px-3 py-3 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+        {% for acc in accounts %}
+          <option value="{{ acc.id }}">{{ acc.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="space-y-2">
+      <label class="text-sm text-soft">From Amount</label>
+      <input type="number" step="0.01" name="from_amount"
+             class="w-full bg-bg-800 border border-bg-700 rounded-xl px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+             placeholder="0.00">
+    </div>
+
+    <div class="space-y-2">
+      <label class="text-sm text-soft">To Amount</label>
+      <input type="number" step="0.01" name="to_amount"
+             class="w-full bg-bg-800 border border-bg-700 rounded-xl px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+             placeholder="0.00">
+    </div>
+
+    <button type="submit"
+            class="w-full bg-accent hover:bg-accent/90 text-white font-medium py-3 rounded-xl shadow-soft">
+      Execute Transfer
+    </button>
+  </form>
+</div>

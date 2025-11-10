@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}ZenFinance Tracker{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: {900: "#0f1420", 800: "#141a29", 700: "#1b2232"},
+            card: "#1a2030",
+            accent: "#7c3aed",
+            good: "#34d399",
+            bad: "#f87171",
+            soft: "#9aa4b2"
+          },
+          boxShadow: {soft: "0 4px 24px rgba(0,0,0,0.35)"},
+          borderRadius: {xl2: "1rem"}
+        }
+      }
+    }
+  </script>
+</head>
+<div id="toast"
+     class="fixed bottom-4 right-4 hidden bg-card border border-bg-700 rounded-xl px-4 py-3 text-white shadow-soft"></div>
+
+<script>
+  document.body.addEventListener("toast", function (e) {
+    const el = document.getElementById("toast");
+    el.textContent = e.detail;
+    el.classList.remove("hidden");
+    clearTimeout(el.timeout);
+    el.timeout = setTimeout(() => el.classList.add("hidden"), 2000);
+  });
+</script>
+<body class="h-full bg-bg-900 text-gray-100 antialiased">
+  <div class="max-w-[1400px] mx-auto px-6 py-6">
+    {% include 'components/navbar.html' %}
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>
