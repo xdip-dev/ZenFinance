@@ -5,6 +5,7 @@
     hx-post="{% url 'movement-create' %}"
     hx-target="#right-panel"
     hx-swap="outerHTML"
+    hx-include="#month"
     class="space-y-5">
     {% csrf_token %}
 
@@ -20,7 +21,7 @@
 
     <div class="space-y-2">
       <label class="text-sm text-soft">Amount</label>
-      <input type="number" step="0.01" name="amount"
+      <input type="number" step="0.01" name="balance"
              class="w-full bg-bg-800 border border-bg-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
              placeholder="0.00">
     </div>

@@ -1,8 +1,9 @@
 from django.shortcuts import render
 from django.http import HttpResponse
 
+from .domain import SimpleEntry
 from .schemas import BalanceUpdateForm
-from .services import execute_transfer, update_balance, add_direct_move
+from .services import execute_transfer, update_balance, line_movement
 from .utils import base_context  # si tu la mets dans utils.py, sinon importe localement
 
 # ----------------- Vue principale -----------------
@@ -26,12 +27,17 @@ def movement_create(request):
     """Ajoute une dépense ou un revenu via service."""
     if request.method != "POST":
         return HttpResponse(status=405)
-
-    add_direct_move(
-        account_id=int(request.POST["account_id"]),
-        expense=request.POST.get("expense"),
-        revenue=request.POST.get("revenue"),
+    account_id = int(request.POST["account"])
+    month = request.POST["month"]
+    se = SimpleEntry(
+        expense=float(request.POST["expense"]),
+        revenue=float(request.POST["revenue"]),
     )
+    try:
+        line_movement(account_id, month, se)
+    except Exception as e:
+        return HttpResponse(f"Error: {e}", status=400)
+
 
     return _htmx_response(request, "movement", "Movement saved")
 
@@ -55,12 +61,11 @@ def transfer_execute(request):
         return HttpResponse(status=405)
 
     execute_transfer(
-        date_iso=request.POST["date_iso"],
-        src_id=int(request.POST["src_account_id"]),
-        dest_id=int(request.POST["dest_account_id"]),
-        amount_src=request.POST.get("amount_src"),
-        amount_dest=request.POST.get("amount_dest"),
-        fx_override=request.POST.get("fx_override"),
+        date_iso=request.POST["month"],
+        from_account=int(request.POST["from_account"]),
+        to_account=int(request.POST["to_account"]),
+        from_amount=float(request.POST["from_amount"]),
+        fx_override=float(request.POST["fx_override"]) if request.POST.get("fx_override") else None,
     )
 
     return _htmx_response(request, "transfer", "Transfer executed")
