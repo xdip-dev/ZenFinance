@@ -5,6 +5,7 @@
     hx-post="{% url 'balance-update' %}"
     hx-target="#right-panel"
     hx-swap="outerHTML"
+    hx-include="#month"
     class="space-y-6">
     {% csrf_token %}
 

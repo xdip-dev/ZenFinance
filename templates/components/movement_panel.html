@@ -1,4 +1,4 @@
-<aside class="bg-card rounded-xl2 border border-bg-700 shadow-soft">
+<aside id='right-panel' class="bg-card rounded-xl2 border border-bg-700 shadow-soft">
   <div class="px-6 pt-5">
     <!-- Onglets htmx -->
     <nav class="flex gap-6 border-b border-bg-700">
@@ -23,12 +23,6 @@
         Transfer
       </a>
 
-      <a hx-get="{% url 'panel-fragment' %}?tab=analyze"
-         hx-target="#right-panel" hx-swap="outerHTML"
-         class="py-3 px-3 rounded-xl border
-         {% if active_tab == 'analyze' %}border-accent text-white{% else %}border-transparent text-soft hover:text-white{% endif %}">
-        Analyze
-      </a>
     </nav>
   </div>
 
@@ -38,7 +32,5 @@
     {% include 'components/transfer_form.html' with accounts=accounts %}
   {% elif active_tab == 'movement' or not active_tab %}
     {% include 'components/movement_form.html' with accounts=accounts %}
-  {% elif active_tab == 'analyze' %}
-    <div class="px-6 py-6 text-soft">Analyze view placeholder.</div>
   {% endif %}
 </aside>

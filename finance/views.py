@@ -1,5 +1,8 @@
 from django.shortcuts import render
 from django.http import HttpResponse
+
+from .schemas import BalanceUpdateForm
+from .services import execute_transfer, update_balance, add_direct_move
 from .utils import base_context  # si tu la mets dans utils.py, sinon importe localement
 
 # ----------------- Vue principale -----------------
@@ -8,42 +11,66 @@ def dashboard(request):
     """Page complète avec le dashboard entier."""
     ctx = base_context(request, active_tab=request.GET.get("tab", "movement"))
     return render(request, "dashboard.html", ctx)
-
-# ----------------- Fragment du panneau droit -----------------
+# ----------------- Panneau principal -----------------
 
 def panel_fragment(request):
-    """Retourne uniquement le panneau (utilisé par htmx pour changer d’onglet)."""
+    """Retourne uniquement le panneau HTMX (changement d’onglet)."""
     tab = request.GET.get("tab", "movement")
     ctx = base_context(request, active_tab=tab)
-    return render(request, "components/movement_panel.html", ctx)
+    return render(request, f"components/movement_panel.html", ctx)
 
-# ----------------- Actions via htmx -----------------
+
+# ----------------- Actions HTMX -----------------
 
 def movement_create(request):
-    if request.method == "POST":
-        # ... logique métier ici ...
-        ctx = base_context(request, active_tab="movement")
-        response = render(request, "components/movement_panel.html", ctx)
-        response["HX-Trigger"] = "toast:Movement saved"
-        return response
-    return HttpResponse(status=405)
+    """Ajoute une dépense ou un revenu via service."""
+    if request.method != "POST":
+        return HttpResponse(status=405)
+
+    add_direct_move(
+        account_id=int(request.POST["account_id"]),
+        expense=request.POST.get("expense"),
+        revenue=request.POST.get("revenue"),
+    )
+
+    return _htmx_response(request, "movement", "Movement saved")
 
 
 def balance_update(request):
-    if request.method == "POST":
-        # ... logique métier ici ...
-        ctx = base_context(request, active_tab="balance")
-        response = render(request, "components/movement_panel.html", ctx)
-        response["HX-Trigger"] = "toast:Balance updated"
-        return response
-    return HttpResponse(status=405)
+    """Met à jour un solde mensuel."""
+    if request.method != "POST":
+        return HttpResponse(status=405)
+    update_balance(
+        account_id=int(request.POST["account"]),
+        month=request.POST["month"],
+        balance=float(request.POST["balance"]),
+    )
+
+    return _htmx_response(request, "balance", "Balance updated")
 
 
 def transfer_execute(request):
-    if request.method == "POST":
-        # ... logique métier ici ...
-        ctx = base_context(request, active_tab="transfer")
-        response = render(request, "components/movement_panel.html", ctx)
-        response["HX-Trigger"] = "toast:Transfer executed"
-        return response
-    return HttpResponse(status=405)
+    """Exécute un transfert interne entre comptes."""
+    if request.method != "POST":
+        return HttpResponse(status=405)
+
+    execute_transfer(
+        date_iso=request.POST["date_iso"],
+        src_id=int(request.POST["src_account_id"]),
+        dest_id=int(request.POST["dest_account_id"]),
+        amount_src=request.POST.get("amount_src"),
+        amount_dest=request.POST.get("amount_dest"),
+        fx_override=request.POST.get("fx_override"),
+    )
+
+    return _htmx_response(request, "transfer", "Transfer executed")
+
+
+# ----------------- Helper commun -----------------
+
+def _htmx_response(request, active_tab: str, message: str):
+    """Rend le panneau HTMX et envoie un event pour afficher un toast."""
+    ctx = base_context(request, active_tab=active_tab)
+    response = render(request, f"components/{active_tab}_form.html", ctx)
+    response["HX-Trigger"] = f"toast:{message}"
+    return response
