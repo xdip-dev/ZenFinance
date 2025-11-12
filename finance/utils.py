@@ -1,52 +1,36 @@
 from datetime import datetime
 
-from finance.types import DashboardContext, AccountDetail, Totals, ActiveTab
+from finance.models import Account, MonthlyEntry
+from finance.services import get_accounts_details_for_month
+from finance.types import DashboardContext, AccountView, Totals, ActiveTab
 
 
+def run_seed():
+    """Recreate demo data each time the server starts."""
+    # Remove old data (optional, to reset)
+    Account.objects.all().delete()
+    MonthlyEntry.objects.all().delete()
 
-def base_context(request, active_tab: ActiveTab = "movement") -> DashboardContext:
-    """Contexte commun pour toutes les vues ZenFinance."""
-    current_month = request.GET.get("month") or datetime.now().strftime("%Y-%m")
+    # Create demo accounts
+    a1 = Account.objects.create(family="EPARGNE", category="COURANT", holder="Rev", currency="EUR")
+    a2 = Account.objects.create(family="EPARGNE", category="SAVINGS", holder="Rev", currency="RON")
+    a3 = Account.objects.create(family="INVEST", category="STOCKS", holder="Binace", currency="USD")
+    a4 = Account.objects.create(family="EPARGNE", category="COURANT", holder="Bonds", currency="GBP")
+
+    month = datetime.now().strftime("%Y-%m")
+
+    # Add example MonthlyEntry data
+    MonthlyEntry.objects.create(account=a1, month=month, net_balance=1000, expense=200, revenue=400, base_expense=200,
+                                base_revenue=400, net_euro_balance=1000)
+    MonthlyEntry.objects.create(account=a2, month=month, net_balance=0, expense=0, revenue=0)
+    MonthlyEntry.objects.create(account=a3, month=month, net_balance=0, expense=0, revenue=0)
+    MonthlyEntry.objects.create(account=a4, month=month, net_balance=0, expense=0, revenue=0)
+
+    print("✅ Demo seed data regenerated.")
 
 
-    accounts: list[AccountDetail] = [
-        {
-            "id": 1,
-            "name": "John Doe - Checking (EUR)",
-            "balance": 1000.00,
-            "expenses": 200.00,
-            "revenues": 400.00,
-            "transfers_in": 0.00,
-            "transfers_out": 0.00,
-        },
-        {
-            "id": 2,
-            "name": "John Doe - Savings (EUR)",
-            "balance": 0.00,
-            "expenses": 0.00,
-            "revenues": 0.00,
-            "transfers_in": 0.00,
-            "transfers_out": 0.00,
-        },
-        {
-            "id": 3,
-            "name": "John Doe - Stocks (USD)",
-            "balance": 0.00,
-            "expenses": 0.00,
-            "revenues": 0.00,
-            "transfers_in": 0.00,
-            "transfers_out": 0.00,
-        },
-        {
-            "id": 4,
-            "name": "Jane Doe - Checking (GBP)",
-            "balance": 0.00,
-            "expenses": 0.00,
-            "revenues": 0.00,
-            "transfers_in": 0.00,
-            "transfers_out": 0.00,
-        },
-    ]
+def base_context(request, current_month: str, active_tab: ActiveTab = "movement") -> DashboardContext:
+    accounts: list[AccountView] = get_accounts_details_for_month(current_month)
 
     totals: Totals = {
         "revenue": "€400.00",

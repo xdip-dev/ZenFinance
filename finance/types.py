@@ -9,9 +9,10 @@ class Totals(TypedDict):
     net_worth: str
 
 
-class AccountDetail(TypedDict):
+class AccountView(TypedDict):
     id: int
     name: str
+    balance_euro: float
     balance: float
     expenses: float
     revenues: float
@@ -22,6 +23,6 @@ ActiveTab = Literal["movement", "balance", "transfer"]
 
 class DashboardContext(TypedDict):
     totals: Totals
-    accounts: List[AccountDetail]
+    accounts: List[AccountView]
     active_tab: ActiveTab
     current_month: str  # format: "YYYY-MM"

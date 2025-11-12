@@ -1,49 +1,49 @@
+from datetime import datetime
+
 from django.shortcuts import render
 from django.http import HttpResponse
 
 from .domain import SimpleEntry
 from .schemas import BalanceUpdateForm
-from .services import execute_transfer, update_balance, line_movement
+from .services import execute_transfer, update_balance, update_expenses_and_revenue
 from .utils import base_context  # si tu la mets dans utils.py, sinon importe localement
 
 # ----------------- Vue principale -----------------
 
 def dashboard(request):
-    """Page complète avec le dashboard entier."""
-    ctx = base_context(request, active_tab=request.GET.get("tab", "movement"))
+    current_month = datetime.now().strftime("%Y-%m")
+    ctx = base_context(request,current_month, active_tab=request.GET.get("tab", "movement"))
     return render(request, "dashboard.html", ctx)
 # ----------------- Panneau principal -----------------
 
 def panel_fragment(request):
-    """Retourne uniquement le panneau HTMX (changement d’onglet)."""
+    current_month = request.POST.get('month') or datetime.now().strftime("%Y-%m")
     tab = request.GET.get("tab", "movement")
-    ctx = base_context(request, active_tab=tab)
+    ctx = base_context(request,current_month, active_tab=tab)
     return render(request, f"components/movement_panel.html", ctx)
 
 
 # ----------------- Actions HTMX -----------------
 
 def movement_create(request):
-    """Ajoute une dépense ou un revenu via service."""
+    current_month = request.POST["month"]
+
     if request.method != "POST":
         return HttpResponse(status=405)
-    account_id = int(request.POST["account"])
-    month = request.POST["month"]
-    se = SimpleEntry(
-        expense=float(request.POST["expense"]),
-        revenue=float(request.POST["revenue"]),
-    )
+    account_id = int(request.POST.get("account"))
+    month = request.POST.get("month")
+    amount = float(request.POST.get("balance"))
+    types = request.POST.get('type')
+
     try:
-        line_movement(account_id, month, se)
+        update_expenses_and_revenue(account_id, month, types,amount)
     except Exception as e:
         return HttpResponse(f"Error: {e}", status=400)
-
-
-    return _htmx_response(request, "movement", "Movement saved")
+    return _htmx_response(request, current_month,"movement", "Movement saved")
 
 
 def balance_update(request):
-    """Met à jour un solde mensuel."""
+    current_month = request.POST["month"]
     if request.method != "POST":
         return HttpResponse(status=405)
     update_balance(
@@ -52,11 +52,12 @@ def balance_update(request):
         balance=float(request.POST["balance"]),
     )
 
-    return _htmx_response(request, "balance", "Balance updated")
+    return _htmx_response(request, current_month,"balance", "Balance updated")
 
 
 def transfer_execute(request):
-    """Exécute un transfert interne entre comptes."""
+    current_month = request.POST["month"]
+
     if request.method != "POST":
         return HttpResponse(status=405)
 
@@ -68,14 +69,14 @@ def transfer_execute(request):
         fx_override=float(request.POST["fx_override"]) if request.POST.get("fx_override") else None,
     )
 
-    return _htmx_response(request, "transfer", "Transfer executed")
+    return _htmx_response(request, current_month,"transfer", "Transfer executed")
 
 
 # ----------------- Helper commun -----------------
 
-def _htmx_response(request, active_tab: str, message: str):
+def _htmx_response(request,current_month:str, active_tab: str, message: str):
     """Rend le panneau HTMX et envoie un event pour afficher un toast."""
-    ctx = base_context(request, active_tab=active_tab)
-    response = render(request, f"components/{active_tab}_form.html", ctx)
+    ctx = base_context(request,current_month, active_tab=active_tab)
+    response = render(request, f"components/summary_table.html", ctx)
     response["HX-Trigger"] = f"toast:{message}"
     return response

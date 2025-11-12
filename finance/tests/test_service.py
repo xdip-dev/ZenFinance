@@ -3,7 +3,8 @@ import pytest
 from finance import services
 from finance.domain import SimpleEntry
 from finance.models import Account, MonthlyEntry
-from finance.services import update_balance, execute_transfer, line_movement
+from finance.services import update_balance, execute_transfer, _line_movement, update_expenses_and_revenue
+
 
 @pytest.mark.django_db
 def test_update_balance(monkeypatch):
@@ -16,85 +17,95 @@ def test_update_balance(monkeypatch):
     assert e1.net_euro_balance == 2000
     assert e1.expense == 0
 
-
 @pytest.mark.django_db
-def test_line_movement_update_part():
+def test_deduction_are_not_applied_several_times():
     month = "2025-11"
     a1 = Account.objects.create(family="EPARGNE", category="COURANT", holder="BCR", currency="RON")
+    a2 = Account.objects.create(family="EPARGNE", category="COURANT", holder="BCR", currency="RON")
     e1 = MonthlyEntry.objects.create(
         account=a1,
         month=month,
-        net_balance=400,
-        expense=200,
+        expense=0,
         revenue=0,
-        internal_in=0,
-        internal_out=0,
-    )
-    arrange = SimpleEntry(internal_out=100)
-    line_movement(a1.id, month, arrange)
-    e1.refresh_from_db()
-    assert e1.net_balance == 400
-    assert e1.expense == 100
-    assert e1.revenue == 0
-    assert e1.internal_in == 0
-    assert e1.internal_out == 100
-
-
-@pytest.mark.django_db
-def test_transfer_only(monkeypatch):
-    monkeypatch.setattr(services, "get_rate", lambda *_: 1.0)
-    month = "2025-11"
-    a1 = Account.objects.create(family="EPARGNE", category="COURANT", holder="BCR", currency="RON")
-    a2 = Account.objects.create(family="INVEST", category="PRIVATE-EQUITY", holder="FUNDORA", currency="EUR")
-    e1 = MonthlyEntry.objects.create(
-        account=a1,
-        month=month,
-        net_balance=1000,
-        expense=2000,
-        revenue=100,
     )
     e2 = MonthlyEntry.objects.create(
         account=a2,
         month=month,
-        net_balance=0,
-        expense=500,
-        revenue=3000,
+        expense=0,
+        revenue=0,
     )
+    update_expenses_and_revenue(a1.id, month, types="expense",amount=100)
+    e1.refresh_from_db()
+    assert e1.expense == 100
+    assert e1.base_expense==100
     execute_transfer(
-        month, a1.id, a2.id, from_amount=333
+        month, a1.id, a2.id, from_amount=50
     )
     e1.refresh_from_db()
     e2.refresh_from_db()
-    assert e1.expense == 1667
-    assert e1.internal_out == 333
-    assert e2.expense == 500
-    assert e2.revenue == 2667
-    assert e2.internal_in == 333
-
+    assert e1.expense == 50
+    assert e1.base_expense==100
+    assert e1.internal_out == 50
+    execute_transfer(
+        month, a2.id, a1.id, from_amount=50
+    )
+    e1.refresh_from_db()
+    e2.refresh_from_db()
+    assert e1.base_expense == 100
+    assert e1.expense == 50
+    assert e1.internal_out == 100
+    assert e1.internal_in == 50
+    assert e1.revenue == 0
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("arrange, expected", [
-    (
-            SimpleEntry(balance=1000, expense=2000, revenue=500, internal_in=200, internal_out=1000),
-            SimpleEntry(balance=1000, expense=1000, revenue=300, internal_in=200, internal_out=1000),
-    ),
-    (
-            SimpleEntry(balance=1000, revenue=2000),
-            SimpleEntry(balance=1000, expense=0, revenue=2000, internal_in=0, internal_out=0),
-    ),
-    (
-            SimpleEntry(),
-            SimpleEntry(balance=0, expense=0, revenue=0, internal_in=0, internal_out=0),
-    ),
-])
-def test_line_movement_first_time_parametrized(db, arrange, expected):
+def test_transfer_before_declaration_is_idempotent():
     month = "2025-11"
     a1 = Account.objects.create(family="EPARGNE", category="COURANT", holder="BCR", currency="RON")
-
-    line_movement(a1.id, month, arrange)
-    row = MonthlyEntry.objects.get(account=a1, month=month)
-
-    assert row.expense == expected.expense
-    assert row.revenue == expected.revenue
-    assert row.internal_in == expected.internal_in
-    assert row.internal_out == expected.internal_out
+    a2 = Account.objects.create(family="EPARGNE", category="COURANT", holder="BCR", currency="RON")
+    e1 = MonthlyEntry.objects.create(
+        account=a1,
+        month=month,
+        expense=0,
+        revenue=0,
+    )
+    e2 = MonthlyEntry.objects.create(
+        account=a2,
+        month=month,
+        expense=0,
+        revenue=0,
+    )
+    execute_transfer(
+        month, a1.id, a2.id, from_amount=200
+    )
+    e1.refresh_from_db()
+    e2.refresh_from_db()
+    assert e1.expense == 0
+    assert e2.revenue==0
+    assert e1.internal_out == 200
+    assert e2.internal_in == 200
+    update_expenses_and_revenue(a1.id, month, types="expense", amount=1000)
+    e1.refresh_from_db()
+    assert e1.base_expense == 1000
+    assert e1.expense == 800
+    assert e1.internal_out == 200
+    assert e2.internal_in == 200
+    assert e2.revenue==0
+    update_expenses_and_revenue(a2.id, month, types="revenue",amount=500)
+    e2.refresh_from_db()
+    assert e1.expense == 800
+    assert e1.base_expense == 1000
+    assert e1.internal_out == 200
+    assert e2.internal_in == 200
+    assert e2.base_revenue == 500
+    assert e2.revenue==300
+    execute_transfer(
+        month, a1.id, a2.id, from_amount=0
+    )
+    e1.refresh_from_db()
+    e2.refresh_from_db()
+    assert e1.expense == 1000
+    assert e1.base_expense == 1000
+    assert e1.internal_out == 0
+    assert e2.internal_in == 0
+    assert e2.base_revenue == 500
+    assert e2.revenue == 500

@@ -3,7 +3,7 @@
 
   <form
     hx-post="{% url 'transfer-execute' %}"
-    hx-target="#right-panel"
+    hx-target="#summary_table"
     hx-swap="outerHTML"
     hx-include="#month"
     class="space-y-6">
@@ -32,13 +32,6 @@
     <div class="space-y-2">
       <label class="text-sm text-soft">From Amount</label>
       <input type="number" step="0.01" name="from_amount"
-             class="w-full bg-bg-800 border border-bg-700 rounded-xl px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
-             placeholder="0.00">
-    </div>
-
-    <div class="space-y-2">
-      <label class="text-sm text-soft">To Amount</label>
-      <input type="number" step="0.01" name="to_amount"
              class="w-full bg-bg-800 border border-bg-700 rounded-xl px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
              placeholder="0.00">
     </div>
