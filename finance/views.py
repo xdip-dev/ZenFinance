@@ -11,7 +11,7 @@ from .utils import base_context  # si tu la mets dans utils.py, sinon importe lo
 # ----------------- Vue principale -----------------
 
 def dashboard(request):
-    current_month = datetime.now().strftime("%Y-%m")
+    current_month = request.GET.get("month") or datetime.now().strftime("%Y-%m")
     ctx = base_context(request,current_month, active_tab=request.GET.get("tab", "movement"))
     return render(request, "dashboard.html", ctx)
 # ----------------- Panneau principal -----------------
@@ -25,7 +25,12 @@ def panel_fragment(request):
 
 # ----------------- Actions HTMX -----------------
 
-def movement_create(request):
+def month_selection(request):
+    current_month = request.GET.get("month") or datetime.now().strftime("%Y-%m")
+    ctx = {'current_month': current_month}
+    return render(request, "components/navbar.html", ctx)
+
+def update_account_declaration(request):
     current_month = request.POST["month"]
 
     if request.method != "POST":
@@ -39,7 +44,7 @@ def movement_create(request):
         update_expenses_and_revenue(account_id, month, types,amount)
     except Exception as e:
         return HttpResponse(f"Error: {e}", status=400)
-    return _htmx_response(request, current_month,"movement", "Movement saved")
+    return _htmx_response(request, current_month,"declaration", "Movement saved")
 
 
 def balance_update(request):

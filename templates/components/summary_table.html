@@ -19,8 +19,8 @@
             <td class="px-6 py-4 font-medium">{{ a.name }}</td>
             <td class="px-6 py-4 tabular-nums">{{ a.balance_euro }}</td>
             <td class="px-6 py-4 tabular-nums">{{ a.balance }}</td>
-            <td class="px-6 py-4 tabular-nums text-bad">{{ a.expenses }}</td>
-            <td class="px-6 py-4 tabular-nums text-good">{{ a.revenues }}</td>
+            <td class="px-6 py-4 tabular-nums text-bad">{{ a.expenses }} ({{ a.base_expenses }})</td>
+            <td class="px-6 py-4 tabular-nums text-good">{{ a.revenues }} ({{ a.base_revenues }})</td>
             <td class="px-6 py-4 tabular-nums text-blue-400">{{ a.transfers_in }}</td>
             <td class="px-6 py-4 tabular-nums text-yellow-300">{{ a.transfers_out }}</td>
           </tr>

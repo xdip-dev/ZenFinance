@@ -20,13 +20,15 @@ def get_accounts_details_for_month(month: str) -> List[AccountView]:
     results: List[AccountView] = []
     for acc in accounts:
         entry = entries_by_acc.get(acc.id)  # None if missing
-        summary = entry.values_to_dict()
+        summary = MonthlyEntry.values_to_dict(entry)
         results.append(
             AccountView(
                 id=acc.id,
                 name=str(acc),
                 balance_euro=summary["euro_balance"],
                 balance=summary["balance"],
+                base_expenses=summary["base_expense"],
+                base_revenues=summary["base_revenue"],
                 expenses=summary["expense"],
                 revenues=summary["revenue"],
                 transfers_in=summary["internal_in"],
@@ -73,24 +75,19 @@ def execute_transfer(
     else:
         rate=get_rate(src_acc.currency,dest_acc.currency)
     to_amount = from_amount * rate
-    is_revert = True if from_amount==float(0) else False
-    _line_movement(from_account, date_iso, SimpleEntry(internal_out=from_amount),revert=is_revert)
-    _line_movement(to_account, date_iso, SimpleEntry(internal_in=to_amount),revert=is_revert)
+    _line_movement(from_account, date_iso, SimpleEntry(internal_out=from_amount))
+    _line_movement(to_account, date_iso, SimpleEntry(internal_in=to_amount))
 
 
-def _line_movement(account_id: int, month: str, inputs: SimpleEntry,sync:bool=False,revert:bool=False) -> None:
+def _line_movement(account_id: int, month: str, inputs: SimpleEntry,sync:bool=False) -> None:
     account = Account.objects.get(pk=account_id)
     entry, _ = MonthlyEntry.objects.get_or_create(account=account, month=month)
-    entry.expense = round(inputs.expense, 1) if inputs.expense is not None else entry.expense
-    entry.revenue = round(inputs.revenue, 1) if inputs.revenue is not None else entry.revenue
+    if sync:
+        entry.base_expense = round(inputs.expense, 1) if inputs.expense is not None else entry.base_expense
+        entry.base_revenue = round(inputs.revenue, 1) if inputs.revenue is not None else entry.base_revenue
     entry.internal_in = round(inputs.internal_in, 1) if inputs.internal_in is not None else entry.internal_in
     entry.internal_out = round(inputs.internal_out, 1) if inputs.internal_out is not None else entry.internal_out
-    if sync:
-        entry.sync_base_values()
 
-    if revert:
-        entry.revert_to_base()
-    else:
-        entry.deduct_internal_transfer()
+    entry.deduct_internal_transfer()
 
     entry.save()

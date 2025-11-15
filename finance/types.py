@@ -14,6 +14,8 @@ class AccountView(TypedDict):
     name: str
     balance_euro: float
     balance: float
+    base_expenses: float
+    base_revenues: float
     expenses: float
     revenues: float
     transfers_in: float

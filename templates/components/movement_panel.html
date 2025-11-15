@@ -31,6 +31,6 @@
   {% elif active_tab == 'transfer' %}
     {% include 'components/transfer_form.html' with accounts=accounts %}
   {% elif active_tab == 'movement' or not active_tab %}
-    {% include 'components/movement_form.html' with accounts=accounts %}
+    {% include 'components/declaration_form.html' with accounts=accounts %}
   {% endif %}
 </aside>

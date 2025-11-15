@@ -8,7 +8,6 @@ INSTALLED_APPS = [
     "django_htmx",
     "finance",
     "django.contrib.messages",
-    "django.contrib.staticfiles",
 ]
 
 # Create tables from models for your app(s) without migrations.

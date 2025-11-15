@@ -31,23 +31,29 @@ class MonthlyEntry(models.Model):
         #     self.revenue = self.base_revenue
         #     return
         self.flag_modifications = True
-        self.expense = round(max(self.expense - self.internal_out,0),1)
-        self.revenue = round(max(self.revenue - self.internal_in,0),1)
+        self.expense = round(max(self.base_expense - self.internal_out,0),1)
+        self.revenue = round(max(self.base_revenue - self.internal_in,0),1)
 
-    def revert_to_base(self)->None:
-        self.expense = self.base_expense
-        self.revenue = self.base_revenue
-
-    def sync_base_values(self)->None:
-            self.base_expense = self.expense
-            self.base_revenue = self.revenue
-
-    def values_to_dict(self)->dict[str,float]:
+    @classmethod
+    def values_to_dict(cls, entry=None) -> dict[str, float]:
+        if entry is None:
+            return {
+                'balance': 0.0,
+                'euro_balance': 0.0,
+                "base_expense": 0.0,
+                "base_revenue": 0.0,
+                "expense": 0.0,
+                "revenue": 0.0,
+                "internal_in": 0.0,
+                "internal_out": 0.0,
+            }
         return {
-            'balance': self.net_balance,
-            'euro_balance': self.net_euro_balance,
-            "expense": self.expense,
-            "revenue": self.revenue,
-            "internal_in": self.internal_in,
-            "internal_out": self.internal_out,
+            'balance': entry.net_balance,
+            'euro_balance': entry.net_euro_balance,
+            "base_expense": entry.base_expense,
+            "base_revenue": entry.base_revenue,
+            "expense": entry.expense,
+            "revenue": entry.revenue,
+            "internal_in": entry.internal_in,
+            "internal_out": entry.internal_out,
         }
